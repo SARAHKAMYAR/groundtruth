@@ -1,0 +1,12 @@
+# Fix suggested by error analysis: docket / case-name queries found the right document but the
+# wrong chunk, because only the caption chunk carries the docket number. Prefix every chunk with
+# "title | court | docket | date" so mid-document chunks are findable by citation.
+name: hybrid_bge_ctx
+description: Hybrid BM25 + BGE-small, 256-word chunks, contextual chunk headers.
+chunk_size: 256
+chunk_overlap: 1
+contextual_headers: true
+retriever: hybrid
+embedder:
+  model: BAAI/bge-small-en-v1.5
+  query_prefix: "Represent this sentence for searching relevant passages: "

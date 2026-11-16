@@ -1,0 +1,6 @@
+# Axis 1: chunk size. Larger chunks, same retriever.
+name: chunk_512
+description: Dense MiniLM, 512-word chunks.
+chunk_size: 512
+chunk_overlap: 1
+retriever: dense

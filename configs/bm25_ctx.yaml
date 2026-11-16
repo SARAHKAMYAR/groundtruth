@@ -1,0 +1,6 @@
+name: bm25_ctx
+description: BM25 only, 256-word chunks, contextual chunk headers.
+chunk_size: 256
+chunk_overlap: 1
+contextual_headers: true
+retriever: bm25

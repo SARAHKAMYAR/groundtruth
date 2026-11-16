@@ -1,0 +1,9 @@
+# Axis 3 control: reranker on top of the dense baseline, isolates the reranker's effect.
+name: dense_rerank
+description: Dense first stage (top 50) reranked by an MS MARCO MiniLM cross-encoder.
+chunk_size: 256
+chunk_overlap: 1
+retriever: dense
+reranker:
+  model: cross-encoder/ms-marco-MiniLM-L-6-v2
+  candidates: 50

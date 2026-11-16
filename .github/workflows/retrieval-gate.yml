@@ -1,0 +1,65 @@
+# Groundtruth retrieval regression gate.
+# Every pull request re-evaluates configs/production.yaml on the golden set and fails if recall@10
+# drops more than 1 point below baselines/production.json.
+name: retrieval-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      update_baseline:
+        description: "Regenerate baselines/production.json on the CI runner and upload it as an artifact"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/hf
+      GROUNDTRUTH_CACHE: ${{ github.workspace }}/.cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Cache models and embeddings
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: groundtruth-${{ runner.os }}-${{ hashFiles('configs/*.yaml', 'data/corpus/**') }}
+          restore-keys: groundtruth-${{ runner.os }}-
+
+      - name: Install (CPU torch)
+        run: |
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu torch
+          pip install -e ".[dev,llm]"
+
+      - name: Validate corpus and golden set
+        run: groundtruth validate
+
+      - name: Unit tests
+        run: pytest -q -m "not models"
+
+      - name: Evaluate the PR's production config
+        run: groundtruth eval configs/production.yaml --out runs/candidate.json
+
+      - name: Regression gate (recall@10, max drop 1.0 pt)
+        if: ${{ !inputs.update_baseline }}
+        run: groundtruth gate --baseline baselines/production.json --candidate runs/candidate.json --metric recall@10 --max-drop 1.0
+
+      - name: Upload run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: groundtruth-run
+          path: runs/candidate.json

@@ -1,0 +1,18 @@
+{
+ "metric": "recall@10",
+ "iters": 5000,
+ "n_candidates": 16,
+ "reported_best": "production",
+ "reported_best_score": 0.96,
+ "selected_dev_mean": 0.964804,
+ "selected_heldout_mean": 0.947662,
+ "optimism_points": 1.714199999999999,
+ "pick_frequency": {
+  "production": 0.715,
+  "bm25_ctx": 0.156,
+  "hybrid_bge": 0.127,
+  "hybrid_bge_rerank": 0.001,
+  "hybrid_bge_ctx": 0.0,
+  "hybrid_bge_128": 0.0
+ }
+}

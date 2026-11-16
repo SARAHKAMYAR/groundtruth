@@ -1,0 +1,15 @@
+# The deliberately bad change used to demonstrate the CI gate. It is production.yaml with two lines
+# changed, the kind of PR that gets approved on a Friday:
+#   "Halve the index and the embedding bill: 512-word chunks, no overlap."
+# What the reviewer misses: BGE-small has a 512-token window and a 512-word chunk of legal prose is
+# ~650 tokens, so the tail of every long chunk is never embedded; and with no overlap, holdings that
+# straddle a boundary are split in half.
+name: bad_change
+description: PR 'cheaper index' — production with 512-word chunks and no overlap.
+chunk_size: 512
+chunk_overlap: 0
+contextual_headers: bm25
+retriever: hybrid
+embedder:
+  model: BAAI/bge-small-en-v1.5
+  query_prefix: "Represent this sentence for searching relevant passages: "
